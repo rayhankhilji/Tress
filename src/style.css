@@ -51,9 +51,17 @@ body {
 /* ---------- board ---------- */
 
 .board-wrap {
-  position: relative;
+  position: sticky;
+  top: 20px;
+  align-self: start;
   display: grid;
   place-items: center;
+}
+@media (max-width: 900px) {
+  .board-wrap {
+    position: relative;
+    top: 0;
+  }
 }
 
 .board-host {
@@ -470,4 +478,171 @@ button.toggle.on {
 .rules ul {
   padding-left: 18px;
   line-height: 1.5;
+}
+
+/* ---------- mode switcher ---------- */
+
+.modes {
+  display: inline-flex;
+  margin-top: 8px;
+  padding: 3px;
+  gap: 3px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.modes button {
+  border: none;
+  background: transparent;
+  padding: 5px 14px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+.modes button.on {
+  background: var(--panel-2);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* ---------- round board ---------- */
+
+.round .rim-cell {
+  fill: #0c0d10;
+  stroke: #0c0d10;
+  stroke-width: 16;
+  stroke-linejoin: round;
+}
+.round .band {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.round .band.owner-0 {
+  stroke: var(--p0);
+}
+.round .band.owner-1 {
+  stroke: #5a5e6a;
+}
+.round .band.owner-2 {
+  stroke: var(--p2);
+}
+.round .cell {
+  stroke: rgba(0, 0, 0, 0.16);
+}
+.round .cell.gap.light {
+  fill: #d9d2c0;
+}
+.round .cell.gap.dark {
+  fill: #84927f;
+}
+.throne {
+  fill: #d9b45a;
+  stroke: #0c0d10;
+  stroke-width: 6;
+  transition: fill 300ms;
+}
+.board.interactive .throne {
+  cursor: pointer;
+}
+.throne.held.owner-0 {
+  fill: #f3dc96;
+}
+.throne.held.owner-1 {
+  fill: #9a8a5c;
+}
+.throne.held.owner-2 {
+  fill: #eb9a5b;
+}
+.throne.held {
+  animation: throne-pulse 1.4s ease-in-out infinite;
+}
+@keyframes throne-pulse {
+  50% {
+    stroke: #fff2c4;
+  }
+}
+.throne-crown {
+  fill: rgba(80, 55, 10, 0.25);
+  pointer-events: none;
+}
+.round .coord {
+  dominant-baseline: central;
+}
+.shield-ring {
+  fill: none;
+  stroke: none;
+}
+.piece.shielded .shield-ring {
+  stroke: #ffd75e;
+  stroke-width: 5;
+  stroke-dasharray: 10 7;
+}
+
+/* ---------- banner ---------- */
+
+.banner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.banner[hidden] {
+  display: none;
+}
+.banner-card {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  background: rgba(30, 33, 40, 0.94);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  padding: 16px 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- throne panel bits ---------- */
+
+.status .round {
+  flex-basis: 100%;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.status .alert {
+  flex-basis: 100%;
+  color: var(--accent);
+  font-weight: 600;
+}
+.player .points {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  font-size: 14px;
+}
+.player .elo {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.player .elo input {
+  flex: 1;
+  accent-color: var(--accent);
+}
+.player .elo span {
+  min-width: 88px;
+  text-align: right;
+}
+.controls .limit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.sq.throne-sq {
+  border-color: #d9b45a;
 }

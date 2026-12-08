@@ -1,0 +1,9 @@
+{
+  // Static site on Cloudflare Workers: `npm run deploy`
+  "name": "tress",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
