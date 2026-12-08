@@ -646,3 +646,271 @@ button.toggle.on {
 .sq.throne-sq {
   border-color: #d9b45a;
 }
+
+/* ---------- Triangle ---------- */
+
+.tri-layout {
+  grid-template-columns: minmax(0, 1fr) 320px;
+  max-width: 1500px;
+}
+.tri-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  --big: min(calc((100vh - 140px) * 0.56), calc((100vw - 420px) / 2 - 24px));
+}
+.tri-row {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  width: 100%;
+}
+.tri-board {
+  width: var(--big);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  transition: border-color 200ms, box-shadow 200ms;
+}
+.tri-board.small {
+  width: calc(var(--big) * 0.62);
+}
+.tri-board.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(231, 196, 106, 0.35), 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.tri-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  min-height: 20px;
+}
+.tri-board.small .tri-head {
+  font-size: 12px;
+}
+.tri-head .who {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tri-head .vs {
+  color: var(--muted);
+  font-weight: 400;
+  margin: 0 2px;
+}
+.tri-head .swatch {
+  width: 11px;
+  height: 11px;
+}
+.tri-status {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tri-status.move {
+  color: var(--accent);
+  font-weight: 600;
+}
+.tri-status.done {
+  color: #9fd09a;
+}
+.tri-status.over {
+  color: #ff9a7a;
+  font-weight: 600;
+}
+.tri-svg-wrap {
+  position: relative;
+}
+.chessboard {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  overflow: hidden;
+  user-select: none;
+}
+.chessboard .sq.light {
+  fill: var(--light);
+}
+.chessboard .sq.dark {
+  fill: var(--dark);
+}
+.chessboard.interactive .sq,
+.chessboard.interactive .hint {
+  cursor: pointer;
+}
+.chessboard .lbl {
+  font-size: 17px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.chessboard .lbl.on-light {
+  fill: #7d8c7e;
+}
+.chessboard .lbl.on-dark {
+  fill: #eef0e6;
+}
+.chessboard .piece.drop-in {
+  animation: drop-in 260ms ease-out;
+}
+@keyframes drop-in {
+  from {
+    opacity: 0;
+  }
+}
+.tri-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 16, 20, 0.55);
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+  text-align: center;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.tri-overlay[hidden] {
+  display: none;
+}
+.hand {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  flex-wrap: wrap;
+}
+.tri-board.small .hand {
+  min-height: 26px;
+}
+.hand-empty {
+  font-size: 12px;
+  color: var(--muted);
+}
+.hand-piece {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--panel-2);
+}
+.tri-board.small .hand-piece {
+  width: 26px;
+  height: 26px;
+}
+.hand-piece svg {
+  width: 100%;
+  height: 100%;
+}
+.hand-piece:disabled {
+  opacity: 0.85;
+  cursor: default;
+}
+.hand-piece:not(:disabled) {
+  border-color: var(--accent);
+}
+.hand-piece.on {
+  background: #5a4a1e;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.hand-piece.pop {
+  animation: pop 500ms ease-out;
+}
+@keyframes pop {
+  30% {
+    transform: scale(1.35);
+    background: #6b5a25;
+  }
+}
+.hand-piece .count {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #1b1b1b;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+}
+.tri-log li {
+  gap: 10px;
+}
+.tri-mv {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 62px;
+}
+.tri-log .note {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.tri-log .loot {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+button.mini {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.banner-card.column {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+}
+.podium {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+  text-align: left;
+}
+.podium li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+.podium li span:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+@media (max-width: 900px) {
+  .tri-stage {
+    --big: min(92vw, 520px);
+  }
+  .tri-row {
+    flex-direction: column;
+    align-items: center;
+  }
+  .tri-board.small {
+    width: var(--big);
+  }
+}
+.banner.dim {
+  background: rgba(10, 11, 14, 0.5);
+  pointer-events: auto;
+  border-radius: 14px;
+}
+button.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}

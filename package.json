@@ -11,7 +11,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "deploy": "npm run build && wrangler deploy",
-    "sim": "vite-node scripts/sim.ts --"
+    "sim": "vite-node scripts/sim.ts --",
+    "tri-sim": "vite-node scripts/tri-sim.ts --"
   },
   "devDependencies": {
     "typescript": "^5.9.0",

@@ -9,13 +9,47 @@ Live: https://tress.rayhankhilji.workers.dev
 npm install
 npm run dev      # http://localhost:5173
 npm test         # rules and geometry tests
-npm run sim -- 20 800 800 800   # bot-vs-bot balance run: games, then each seat's rating
+npm run tri-sim -- 12 700 700 700 60   # Triangle bot-vs-bot run: games, seat ratings, move limit
+npm run sim -- 20 800 800 800   # Throne bot-vs-bot run: games, then each seat's rating
 npm run deploy   # build and publish to Cloudflare Workers
 ```
 
 ## Modes
 
-### Throne (default)
+### Triangle (default)
+
+Three normal 8×8 chess boards, one for each pair of players. Everyone plays
+two games at once: white on one board, black on another.
+
+| Board | White | Black |
+| --- | --- | --- |
+| 1 | Ivory | Onyx |
+| 2 | Onyx | Ember |
+| 3 | Ember | Ivory |
+
+- **Ticks.** Play goes in ticks. First all the white sides move (one move on
+  each board, chosen at the same time), then all the black sides. So every
+  player makes exactly one move per tick, and alternates between their two
+  boards.
+- **Captures cross over.** A piece you capture goes into your hand on your
+  *other* board (a promoted piece goes back as a pawn). Gifts land after
+  every board has moved.
+- **Drops.** On your turn you may drop a piece from your hand onto any empty
+  square instead of moving. Pawns can't be dropped on the first or last rank.
+- **First checkmate wins.** The player who gives it wins and the mated
+  player loses. If two mates land in the same tick, both maters share the
+  win.
+- **Stalemate** freezes that board; the other boards play on.
+- **Move limit** (40, 60 or 80 ticks, 60 by default). When it runs out, the
+  most points wins. Points are the value of everything you captured
+  (pawn 1, knight 3, bishop 3, rook 5, queen 9).
+- **Resign** at any time. Of the other two, whoever has more points wins.
+
+Every seat can be a human or a bot, and each bot has its own rating slider
+(100 to 2000). Bots run a negamax alpha-beta search with quiescence; lower
+ratings search less deeply and add noise and random moves.
+
+### Throne
 
 A round board: 30 files around, 5 rings deep, with a gold **Throne** in the
 middle. Each army starts on its own "petal"; empty no-man's-land separates
@@ -92,6 +126,11 @@ home segment. The back rank is the normal R N B Q K B N R.
 
 | Path | What it is |
 | --- | --- |
+| `src/triangle/chess.ts` | Compact chess engine with drops: move generation, check, legal moves, notation. |
+| `src/triangle/game.ts` | Triangle rules: board pairing, ticks, hand transfers, mate and points results. |
+| `src/triangle/ai.ts` | Triangle bots: alpha-beta with quiescence, iterative deepening and rating-based noise. |
+| `src/triangle/board.ts`, `app.ts` | Square board widget with hands, and the Triangle screen (one bot Web Worker per board). |
+| `scripts/tri-sim.ts` | Triangle bot-vs-bot runner. |
 | `src/throne/geometry.ts` | Round board: cells, notches, lines across the middle, move tables. |
 | `src/throne/game.ts` | Throne rules: moves, king capture and respawn, shields, scoring, results. |
 | `src/throne/ai.ts` | Throne bots: paranoid alpha-beta search with rating-based depth and noise. |

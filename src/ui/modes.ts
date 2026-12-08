@@ -1,6 +1,7 @@
-export type Mode = 'throne' | 'classic';
+export type Mode = 'triangle' | 'throne' | 'classic';
 
 export const MODES: { id: Mode; name: string }[] = [
+  { id: 'triangle', name: 'Triangle' },
   { id: 'throne', name: 'Throne' },
   { id: 'classic', name: 'Classic' },
 ];
