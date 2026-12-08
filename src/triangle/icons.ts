@@ -1,0 +1,48 @@
+import {
+  Bot,
+  Check,
+  ChevronLeft,
+  Copy,
+  Flag,
+  House,
+  Link,
+  Palette,
+  Pause,
+  Play,
+  RotateCcw,
+  Swords,
+  Timer,
+  Trophy,
+  User,
+  Users,
+  Volume2,
+  VolumeX,
+  X,
+  Zap,
+} from 'lucide-static';
+
+/** Icons from Lucide (ISC licence), as inline SVG strings. */
+export const ICON = {
+  bot: Bot,
+  check: Check,
+  back: ChevronLeft,
+  copy: Copy,
+  flag: Flag,
+  home: House,
+  link: Link,
+  palette: Palette,
+  pause: Pause,
+  play: Play,
+  rematch: RotateCcw,
+  swords: Swords,
+  timer: Timer,
+  trophy: Trophy,
+  user: User,
+  users: Users,
+  sound: Volume2,
+  muted: VolumeX,
+  x: X,
+  zap: Zap,
+};
+
+export const icon = (name: keyof typeof ICON, cls = '') => `<span class="ic ${cls}">${ICON[name]}</span>`;

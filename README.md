@@ -1,25 +1,21 @@
 # Tress
 
-Chess for three players: **Ivory**, **Onyx** and **Ember**. Play in the
-browser, hot-seat with friends, against bots, or a mix of both.
+Chess for three. Three players, three ordinary chessboards (one for each
+pair), and you play two of them at once. Play against bots, or send a link
+to two friends and play online.
 
 Live: https://tress.rayhankhilji.workers.dev
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm test         # rules and geometry tests
-npm run tri-sim -- 12 700 700 700 60   # Triangle bot-vs-bot run: games, seat ratings, move limit
-npm run sim -- 20 800 800 800   # Throne bot-vs-bot run: games, then each seat's rating
+npm run dev      # http://localhost:5173 (bots only; rooms need the server below)
+npm run build && npx wrangler dev   # site plus the room server on :8787
+npm test         # rules, rooms, bots
+npm run tri-sim -- 8 600 600 600 10 5   # bot-vs-bot games: count, three ratings, minutes, increment
 npm run deploy   # build and publish to Cloudflare Workers
 ```
 
-## Modes
-
-### Triangle (default)
-
-Three normal 8×8 chess boards, one for each pair of players. Everyone plays
-two games at once: white on one board, black on another.
+## How Tress plays
 
 | Board | White | Black |
 | --- | --- | --- |
@@ -27,29 +23,45 @@ two games at once: white on one board, black on another.
 | 2 | Onyx | Ember |
 | 3 | Ember | Ivory |
 
-- **Ticks.** Play goes in ticks. First all the white sides move (one move on
-  each board, chosen at the same time), then all the black sides. So every
-  player makes exactly one move per tick, and alternates between their two
-  boards.
-- **Captures cross over.** A piece you capture goes into your hand on your
-  *other* board (a promoted piece goes back as a pawn). Gifts land after
-  every board has moved.
-- **Drops.** On your turn you may drop a piece from your hand onto any empty
-  square instead of moving. Pawns can't be dropped on the first or last rank.
-- **First checkmate wins.** The player who gives it wins and the mated
-  player loses. If two mates land in the same tick, both maters share the
-  win.
-- **Stalemate** freezes that board; the other boards play on.
-- **Move limit** (40, 60 or 80 ticks, 60 by default). When it runs out, the
-  most points wins. Points are the value of everything you captured
-  (pawn 1, knight 3, bishop 3, rook 5, queen 9).
-- **Resign** at any time. Of the other two, whoever has more points wins.
+- **Two games at once, no waiting.** Every board is its own game with its own
+  chess clock (time controls are per board: 3|2 up to 30 min). Move on
+  whichever of your boards is waiting for you. If one opponent is slow, keep
+  playing the other. Premoves work too.
+- **Captures jump boards.** A piece you capture lands in your hand on your
+  *other* board straight away (a promoted piece goes back as a pawn). On your
+  move you may drop it on any empty square instead of moving. Pawns can't be
+  dropped on the first or last rank.
+- **First checkmate wins.** The first mate on any board ends the whole game:
+  the mater wins, the mated player loses, and the third player comes second.
+  Running out of time counts the same as being mated.
+- **Resign** at any time; of the other two, whoever captured more wins.
+  (Points: pawn 1, knight and bishop 3, rook 5, queen 9.) A stalemated board
+  just stops; if all three do, it goes to points.
+- When you're seated you only see your own two boards. The third game shows
+  up as a one-line summary, and your opponents' hands (what they could drop
+  on you) are shown next to their names.
 
-Every seat can be a human or a bot, and each bot has its own rating slider
-(100 to 2000). Bots run a negamax alpha-beta search with quiescence; lower
-ratings search less deeply and add noise and random moves.
+### Online rooms
 
-### Throne
+"With friends" creates a room with a shareable link (`/r/CODE`). The first
+person in is the host: they pick the time control, can fill empty seats with
+bots, and start the game. The server (a Cloudflare Durable Object per room)
+owns the game and the clocks, checks every move, and lets flags fall on time
+even if nobody moves. Bots in a room run in the host's browser.
+
+### Bots
+
+Each bot has a rating from 100 to 2000. Bots search with negamax alpha-beta
+and a capture search; lower ratings search less deeply and sometimes play a
+"looks good" move without checking the reply, like a beginner. They take a
+human-ish amount of time per move based on their clock.
+
+## Other variants
+
+Older experiments are still reachable at `/#throne` (round board) and
+`/#classic` (hex board).
+
+### Throne (experimental)
 
 A round board: 30 files around, 5 rings deep, with a gold **Throne** in the
 middle. Each army starts on its own "petal"; empty no-man's-land separates
@@ -127,10 +139,16 @@ home segment. The back rank is the normal R N B Q K B N R.
 | Path | What it is |
 | --- | --- |
 | `src/triangle/chess.ts` | Compact chess engine with drops: move generation, check, legal moves, notation. |
-| `src/triangle/game.ts` | Triangle rules: board pairing, ticks, hand transfers, mate and points results. |
-| `src/triangle/ai.ts` | Triangle bots: alpha-beta with quiescence, iterative deepening and rating-based noise. |
-| `src/triangle/board.ts`, `app.ts` | Square board widget with hands, and the Triangle screen (one bot Web Worker per board). |
-| `scripts/tri-sim.ts` | Triangle bot-vs-bot runner. |
+| `src/triangle/game.ts` | Tress rules: board pairing, per-board clocks, captures jumping boards, mate/flag/resign results. Pure, shared with the server. |
+| `src/triangle/room.ts` | Online room logic: seats, host, time control, move authorisation. Pure, shared with the server. |
+| `worker/index.ts` | Cloudflare Worker and the `Room` Durable Object (WebSockets, alarms for flags). |
+| `src/triangle/ai.ts`, `bots.ts`, `bot.worker.ts` | Bots: the search, the scheduler that paces them, and one Web Worker per board. |
+| `src/triangle/controllers.ts` | Local (vs bots) and online game controllers behind one interface. |
+| `src/triangle/boardview.ts` | The chessboard: drag and drop, click to move, premoves, drops from the pocket, promotion picker. |
+| `src/triangle/view.ts`, `home.ts` | Game screen, home page and room lobby. |
+| `src/triangle/sound.ts` | Synthesised move, capture, check and game sounds (Web Audio, no files). |
+| `src/triangle/pieceset.ts` | Piece artwork: the cburnett set by Colin M.L. Burnett (BSD licence). |
+| `scripts/tri-sim.ts` | Bot-vs-bot runner in virtual time. |
 | `src/throne/geometry.ts` | Round board: cells, notches, lines across the middle, move tables. |
 | `src/throne/game.ts` | Throne rules: moves, king capture and respawn, shields, scoring, results. |
 | `src/throne/ai.ts` | Throne bots: paranoid alpha-beta search with rating-based depth and noise. |
@@ -157,6 +175,6 @@ A knight move is every 2+1 path of orthogonal steps.
 
 ## Ideas for next steps
 
-- Online play (shared game rooms) and spectating
-- A stronger bot (search with a paranoid or max-n evaluation)
-- Move-by-move replay, PGN-style export, and clocks
+- Rated play and accounts; a "play again" queue that matches strangers
+- Spectator links that show all three boards
+- Game review: replay all three boards in sync, with the bot's suggestions

@@ -333,3 +333,44 @@ export function moveSan(m: Move): string {
   const from = m.piece === 'P' && m.captured ? squareName(m.from)[0] : m.piece === 'P' ? '' : squareName(m.from);
   return `${piece}${from}${m.captured ? '×' : m.piece === 'P' ? '' : '–'}${squareName(m.to)}${m.promotion ? `=${m.promotion}` : ''}`;
 }
+
+function leavesKingSafe(pos: Position, m: Move): boolean {
+  const after = makeMove(pos, m);
+  const k = kingSquare(after, pos.turn);
+  return k >= 0 && !attacked(after, k, opposite(pos.turn));
+}
+
+/** True if the side to move has at least one legal move (stops at the first). */
+export function hasLegalMove(pos: Position): boolean {
+  // Board moves first: they're usually enough, and drops are numerous.
+  for (const m of pseudoMoves(pos, { noDrops: true })) if (leavesKingSafe(pos, m)) return true;
+  for (const m of pseudoMoves(pos)) if (m.drop && leavesKingSafe(pos, m)) return true;
+  return false;
+}
+
+/** The engine's own move matching `want` (from/to/drop/promotion), if it's legal. */
+export function findLegal(pos: Position, want: Pick<Move, 'from' | 'to'> & Partial<Move>): Move | null {
+  const m = pseudoMoves(pos, want.drop ? {} : { noDrops: true }).find((x) => sameMove(x, want as Move));
+  return m && leavesKingSafe(pos, m) ? m : null;
+}
+
+/** Standard algebraic notation (without check marks); drops are written like N@f3. */
+export function toSan(pos: Position, m: Move): string {
+  if (m.castle) return m.castle === 'K' ? 'O-O' : 'O-O-O';
+  const to = squareName(m.to);
+  if (m.drop) return `${m.piece}@${to}`;
+  if (m.piece === 'P') {
+    const base = m.captured ? `${squareName(m.from)[0]}x${to}` : to;
+    return m.promotion ? `${base}=${m.promotion}` : base;
+  }
+  const rivals = pseudoMoves(pos, { noDrops: true }).filter(
+    (x) => x.piece === m.piece && x.to === m.to && x.from !== m.from && leavesKingSafe(pos, x),
+  );
+  let dis = '';
+  if (rivals.length) {
+    const sameFile = rivals.some((x) => fileOf(x.from) === fileOf(m.from));
+    const sameRank = rivals.some((x) => rankOf(x.from) === rankOf(m.from));
+    dis = !sameFile ? squareName(m.from)[0] : !sameRank ? squareName(m.from)[1] : squareName(m.from);
+  }
+  return `${m.piece}${dis}${m.captured ? 'x' : ''}${to}`;
+}

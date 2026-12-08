@@ -25,6 +25,8 @@ export interface BotConfig {
   depth: number;
   noise: number;
   randomRate: number;
+  /** Chance of a short-sighted move that ignores the opponent's reply. */
+  blunderRate: number;
   timeMs: number;
 }
 
@@ -33,8 +35,9 @@ const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x
 export function botConfig(elo: number): BotConfig {
   return {
     depth: elo < 600 ? 1 : elo < 1000 ? 2 : elo < 1450 ? 3 : 4,
-    noise: clamp((1750 - elo) / 500, 0, 3),
-    randomRate: clamp((650 - elo) / 1100, 0, 0.5),
+    noise: clamp((1700 - elo) / 1600, 0.1, 0.75),
+    randomRate: clamp((450 - elo) / 1000, 0, 0.3),
+    blunderRate: clamp((1150 - elo) / 1400, 0, 0.5),
     timeMs: elo >= 1450 ? 1500 : 700,
   };
 }
@@ -172,14 +175,36 @@ function gaussian(rng: () => number): number {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng());
 }
 
-/** Pick a move for the side to move on this board. */
-export function chooseMove(pos: Position, elo: number, rng: () => number = Math.random): Move | null {
+/** Pick a move; `maxMs` caps the search time (the rating sets the rest). */
+export function chooseMove(
+  pos: Position,
+  elo: number,
+  rng: () => number = Math.random,
+  maxMs = Infinity,
+): Move | null {
   const moves = legalMoves(pos);
   if (!moves.length) return null;
   const cfg = botConfig(elo);
   if (rng() < cfg.randomRate) return moves[Math.floor(rng() * moves.length)];
+  if (rng() < cfg.blunderRate) {
+    // Like a beginner: likes the look of the move, doesn't check the reply
+    // (but never misses a mate in one).
+    let best = moves[0];
+    let bestScore = -Infinity;
+    for (const m of moves) {
+      const after = makeMove(pos, m);
+      const g = m.captured ? GIFT * VALUE[m.captured.type] : 0;
+      const mate = !legalMoves(after, { noDrops: true }).length && inCheck(after) && !legalMoves(after).length;
+      const v = mate ? MATE : -evaluate(after) + g + gaussian(rng) * 0.4;
+      if (v > bestScore) {
+        bestScore = v;
+        best = m;
+      }
+    }
+    return best;
+  }
 
-  const ctx: Ctx = { deadline: Date.now() + cfg.timeMs, nodes: 0 };
+  const ctx: Ctx = { deadline: Date.now() + Math.min(cfg.timeMs, maxMs), nodes: 0 };
   let scores = new Map<Move, number>();
   let order = ordered(moves);
   for (let depth = 1; depth <= cfg.depth; depth++) {
